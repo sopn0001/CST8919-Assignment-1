@@ -1,0 +1,66 @@
+### CST8919 Assignment 1 - REST Client tests
+### Update @host after deploying to Azure App Service.
+### Auth0 login requires a browser session (cookies). Use these requests for
+### health checks and unauthorized access simulation; use the browser for
+### authenticated /protected traffic generation.
+
+@host = https://YOUR-APP-NAME.azurewebsites.net
+@localHost = http://127.0.0.1:3000
+
+### Health check (local)
+GET {{localHost}}/health
+
+###
+
+### Home page (local)
+GET {{localHost}}/
+
+###
+
+### Unauthorized access to /protected (local)
+### Expect: 302 redirect to /login and UNAUTHORIZED_ACCESS log line
+GET {{localHost}}/protected
+
+###
+
+### Unauthorized access to /profile (local)
+GET {{localHost}}/profile
+
+###
+
+### Login redirect (local) - starts Auth0 Universal Login (follow in browser)
+GET {{localHost}}/login
+
+###
+
+### Health check (Azure)
+GET {{host}}/health
+
+###
+
+### Home page (Azure)
+GET {{host}}/
+
+###
+
+### Unauthorized access to /protected (Azure)
+### Generates UNAUTHORIZED_ACCESS console logs for Azure Monitor
+GET {{host}}/protected
+
+###
+
+### Unauthorized access attempt 2 (Azure)
+GET {{host}}/protected
+
+###
+
+### Unauthorized access attempt 3 (Azure)
+GET {{host}}/protected
+
+###
+
+### Authenticated /protected simulation notes
+# 1. Open {{host}}/login in a browser and complete Auth0 login.
+# 2. Refresh {{host}}/protected 11+ times within 15 minutes.
+# 3. In Log Analytics, run the PROTECTED_ACCESS KQL query from README.md.
+# 4. Confirm the alert rule fires (severity) when any user exceeds 10 accesses.

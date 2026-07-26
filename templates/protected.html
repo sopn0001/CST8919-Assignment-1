@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Protected Page - CST8919 Assignment 1</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --accent: #22c55e;
+        --accent-hover: #16a34a;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 24px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 16px;
+        padding: 40px;
+        max-width: 520px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      }
+      h1 { margin: 0 0 8px; font-size: 1.6rem; }
+      .badge {
+        display: inline-block;
+        background: rgba(34, 197, 94, 0.15);
+        color: var(--accent);
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+      a.btn {
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        color: #fff;
+        background: #6366f1;
+        transition: background 0.2s ease;
+      }
+      a.btn:hover { background: #4f46e5; }
+      a.btn.secondary { background: #334155; }
+      a.btn.secondary:hover { background: #475569; }
+      pre {
+        background: #0b1220;
+        padding: 16px;
+        border-radius: 10px;
+        overflow-x: auto;
+        color: #cbd5e1;
+        font-size: 0.85rem;
+      }
+      .muted { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <span class="badge">🔒 Authenticated</span>
+      <h1>Protected Page</h1>
+      <p>
+        This page is only visible to logged-in users. You are signed in as
+        <strong>{{ user.name }}</strong>
+        {% if user.email %}(<span class="muted">{{ user.email }}</span>){% endif %}.
+      </p>
+
+      <h3>Profile information</h3>
+      <pre>{{ user | tojson(indent=2) }}</pre>
+
+      <div class="actions">
+        <a class="btn secondary" href="/">Home</a>
+        <a class="btn secondary" href="/logout">Logout</a>
+      </div>
+    </div>
+  </body>
+</html>
