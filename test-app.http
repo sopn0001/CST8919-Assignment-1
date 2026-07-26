@@ -4,7 +4,7 @@
 ### health checks and unauthorized access simulation; use the browser for
 ### authenticated /protected traffic generation.
 
-@host = https://YOUR-APP-NAME.azurewebsites.net
+@host = https://cst8919-a1-sopn0001.azurewebsites.net
 @localHost = http://127.0.0.1:3000
 
 ### Health check (local)

@@ -11,16 +11,15 @@ from auth0_server_python.auth_types import LogoutOptions, StartInteractiveLoginO
 
 load_dotenv()
 
-# Structured messages go to stdout so Azure AppServiceConsoleLogs can capture them.
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(message)s",
-    stream=sys.stdout,
-)
-logger = logging.getLogger("cst8919.activity")
-
 app = Flask(__name__)
 app.secret_key = os.getenv("AUTH0_SECRET")
+
+# Structured messages go to stdout so Azure AppServiceConsoleLogs can capture them.
+_handler = logging.StreamHandler(sys.stdout)
+_handler.setFormatter(logging.Formatter("%(message)s"))
+app.logger.handlers = [_handler]
+app.logger.setLevel(logging.INFO)
+app.logger.propagate = False
 
 # Use HTTPS-only cookies in production (Azure). Override with SESSION_COOKIE_SECURE=true.
 _secure_cookies = os.getenv("SESSION_COOKIE_SECURE", "false").lower() in (
@@ -62,7 +61,7 @@ def _user_field(user, *names, default="unknown"):
 def log_login_success(user) -> None:
     user_id = _user_field(user, "sub", "user_id")
     email = _user_field(user, "email")
-    logger.info(
+    app.logger.info(
         "LOGIN_SUCCESS timestamp=%s user_id=%s email=%s ip=%s",
         _utc_now(),
         user_id,
@@ -74,7 +73,7 @@ def log_login_success(user) -> None:
 def log_protected_access(user) -> None:
     user_id = _user_field(user, "sub", "user_id")
     email = _user_field(user, "email")
-    logger.info(
+    app.logger.info(
         "PROTECTED_ACCESS timestamp=%s user_id=%s email=%s ip=%s route=/protected",
         _utc_now(),
         user_id,
@@ -84,7 +83,7 @@ def log_protected_access(user) -> None:
 
 
 def log_unauthorized(route: str) -> None:
-    logger.warning(
+    app.logger.warning(
         "UNAUTHORIZED_ACCESS timestamp=%s user_id=anonymous email=none ip=%s route=%s",
         _utc_now(),
         _client_ip(),
@@ -132,7 +131,7 @@ async def callback():
             log_login_success(user)
         return redirect(url_for("index"))
     except Exception as e:
-        logger.warning(
+        app.logger.warning(
             "LOGIN_FAILED timestamp=%s user_id=unknown email=none ip=%s error=%s",
             _utc_now(),
             _client_ip(),
@@ -165,8 +164,13 @@ async def profile():
 @app.route("/logout")
 async def logout():
     """Clear the session and redirect to Auth0 logout."""
+    # Prefer APP_BASE_URL so returnTo is https://... on Azure.
+    # url_for(..., _external=True) can emit http:// behind App Service's proxy,
+    # which Auth0 rejects if only the https logout URL is allowlisted.
+    base_url = os.getenv("APP_BASE_URL", "").rstrip("/")
+    return_to = f"{base_url}/" if base_url else url_for("index", _external=True)
     logout_url = await auth0().logout(
-        options=LogoutOptions(return_to=url_for("index", _external=True)),
+        options=LogoutOptions(return_to=return_to),
         store_options=g.store_options,
     )
     return redirect(logout_url)

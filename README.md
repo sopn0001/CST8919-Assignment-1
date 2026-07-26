@@ -26,6 +26,20 @@ Combines:
 
 ---
 
+## Deployed Environment
+
+| Resource | Name |
+|----------|------|
+| Live app | https://cst8919-a1-sopn0001.azurewebsites.net |
+| Resource group | `CST8919-Assignment-1` (canadacentral) |
+| App Service | `cst8919-a1-sopn0001` (Linux, Python 3.12, B1) |
+| Log Analytics workspace | `cst8919-a1-law` |
+| Diagnostic setting | `cst8919-a1-diag` → `AppServiceConsoleLogs`, `AppServiceHTTPLogs`, `AppServiceAppLogs` |
+| Action Group | `cst8919-a1-email` → sopn0001@algonquinlive.com |
+| Alert rule | `Excessive-Protected-Access` (severity 3, 15 min window, 5 min frequency) |
+
+---
+
 ## What I Learned
 
 - How to emit structured Auth0 login and protected-route logs that Azure can
@@ -283,8 +297,8 @@ and forward client IP more consistently behind Azure Front Door / App Gateway.
 
 - [x] Auth0-authenticated Flask app with structured logging
 - [x] Repo files: `app.py`, `requirements.txt`, `.env.example`, `test-app.http`, README
-- [ ] Deployed to Azure App Service with `AppServiceConsoleLogs` → Log Analytics
-- [ ] KQL query run in Azure Monitor
-- [ ] Alert rule (severity 3) + Action Group email
+- [x] Deployed to Azure App Service with `AppServiceConsoleLogs` → Log Analytics
+- [x] KQL query run in Azure Monitor (user exceeded 10 accesses in 15 minutes)
+- [x] Alert rule (severity 3) + Action Group email (`sopn0001@algonquinlive.com`)
 - [ ] YouTube demo link added above
 - [ ] Public GitHub repo URL submitted on Brightspace
