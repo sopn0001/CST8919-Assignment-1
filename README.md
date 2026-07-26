@@ -22,7 +22,7 @@ Combines:
 
 ## Demo Video
 
-**YouTube:** _Add your demo link here before submitting_
+**YouTube:** [Watch here](https://www.youtube.com/watch?v=0vxch8uSoa8)
 
 ---
 
